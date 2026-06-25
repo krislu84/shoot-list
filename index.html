@@ -498,7 +498,7 @@ const STORAGE_KEY = 'shotlist_v2';
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
   broadcast();
-  updateUI();
+  renderAll();
 }
 
 function load() {
@@ -540,8 +540,8 @@ function addSubject() {
   save();
   setTimeout(() => {
     const el = document.querySelector(`[data-subject="${s.id}"] .subject-name`);
-    if (el) { el.focus(); }
-  }, 60);
+    if (el) el.focus();
+  }, 80);
 }
 
 function deleteSubject(id) {
@@ -765,7 +765,11 @@ function handleHeaderClick(e, subjectId) {
 let saveTimer;
 function debouncedSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, 600);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+    broadcast();
+    updateUI(); // lightweight — only update counts/progress, don't full re-render while typing
+  }, 600);
 }
 
 function updateSubjectName(id, val) {
