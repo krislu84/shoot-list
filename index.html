@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Shot List — On Set</title>
+<style>
+  /* ── Tokens ─────────────────────────────────────── */
+  :root {
+    --navy:       #0F1E3C;
+    --navy-mid:   #1A2F57;
+    --navy-light: #243D6E;
+    --accent:     #3B7BF5;
+    --accent-dim: #2A5BC4;
+    --white:      #FFFFFF;
+    --off-white:  #F7F8FA;
+    --border:     #E2E6EF;
+    --border-dark:#C8D0DF;
+    --text-main:  #0F1E3C;
+    --text-muted: #6B7A99;
+    --green:      #16A34A;
+    --green-bg:   #DCFCE7;
+    --amber:      #D97706;
+    --amber-bg:   #FEF3C7;
+    --red:        #DC2626;
+    --red-bg:     #FEE2E2;
+    --radius-sm:  8px;
+    --radius-md:  12px;
+    --radius-lg:  16px;
+    --shadow-sm:  0 1px 3px rgba(15,30,60,.07), 0 1px 2px rgba(15,30,60,.05);
+    --shadow-md:  0 4px 12px rgba(15,30,60,.10), 0 2px 4px rgba(15,30,60,.06);
+  }
+
+  /* ── Reset ──────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--off-white);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 0 20px;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  .header-sub { font-size: 0.75rem; color: rgba(255,255,255,0.55); margin-top: 1px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px; border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: #4ADE80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .progress-bar-wrap {
+    max-width: 900px; margin: 10px auto 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .progress-bar-track {
+    flex: 1; height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: #4ADE80;
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label { font-size: 0.75rem; color: rgba(255,255,255,0.6); white-space: nowrap; }
+
+  /* ── Main ───────────────────────────────────────── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* ── Section: Project Info ──────────────────────── */
+  .project-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .project-bar label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .project-bar input {
+    border: none; outline: none;
+    font-size: 0.95rem; font-weight: 600;
+    color: var(--text-main);
+    background: transparent; flex: 1;
+    font-family: inherit;
+    min-width: 0;
+  }
+  .project-bar input::placeholder { color: var(--text-muted); font-weight: 400; }
+  .project-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+
+  /* ── Toolbar ────────────────────────────────────── */
+  .toolbar {
+    display: flex; gap: 10px; margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit; font-size: 0.85rem; font-weight: 600;
+    padding: 10px 16px; border-radius: var(--radius-sm);
+    border: none; cursor: pointer;
+    transition: background .15s, transform .1s, box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent); color: var(--white);
+    box-shadow: 0 2px 8px rgba(59,123,245,.3);
+  }
+  .btn-primary:hover { background: var(--accent-dim); }
+  .btn-outline {
+    background: var(--white); color: var(--navy);
+    border: 1.5px solid var(--border-dark);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost {
+    background: transparent; color: var(--text-muted);
+    padding: 6px 10px;
+  }
+  .btn-ghost:hover { color: var(--red); }
+  .btn-danger {
+    background: var(--red-bg); color: var(--red);
+    border: 1.5px solid #FECACA;
+  }
+
+  /* ── Filter pills ───────────────────────────────── */
+  .filter-row {
+    display: flex; gap: 8px; margin-bottom: 20px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 0.8rem; font-weight: 600;
+    border: 1.5px solid var(--border-dark);
+    background: var(--white); color: var(--text-muted);
+    cursor: pointer; white-space: nowrap;
+    transition: all .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pill.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .pill-count {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 1px 6px;
+    font-size: 0.7rem;
+  }
+  .pill:not(.active) .pill-count { background: var(--border); color: var(--text-muted); }
+
+  /* ── Subject cards ──────────────────────────────── */
+  .subject-list { display: flex; flex-direction: column; gap: 20px; }
+
+  .subject-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s;
+  }
+  .subject-card:hover { box-shadow: var(--shadow-md); }
+
+  .subject-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    background: var(--navy);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .subject-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .subject-name-wrap { flex: 1; min-width: 0; }
+  .subject-name {
+    font-size: 1rem; font-weight: 700; color: var(--white);
+    border: none; outline: none; background: transparent;
+    font-family: inherit; width: 100%;
+    caret-color: var(--accent);
+  }
+  .subject-name::placeholder { color: rgba(255,255,255,0.4); font-weight: 400; }
+  .subject-meta { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .subject-progress {
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .mini-ring {
+    width: 32px; height: 32px;
+    flex-shrink: 0;
+  }
+  .chevron {
+    width: 20px; height: 20px;
+    color: rgba(255,255,255,0.5);
+    transition: transform .25s;
+    flex-shrink: 0;
+  }
+  .subject-card.collapsed .chevron { transform: rotate(-90deg); }
+
+  .subject-body { display: flex; flex-direction: column; }
+  .subject-card.collapsed .subject-body { display: none; }
+
+  /* ── Scene rows ──────────────────────────────────── */
+  .scene-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scene-row:last-child { border-bottom: none; }
+  .scene-row:hover { background: var(--off-white); }
+  .scene-row.status-shot { opacity: 0.7; }
+
+  .scene-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border-dark);
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scene-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  .scene-check.in-progress {
+    background: var(--amber-bg);
+    border-color: var(--amber);
+  }
+  .scene-check svg { width: 13px; height: 13px; }
+
+  .scene-body { flex: 1; min-width: 0; }
+  .scene-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+  .scene-number {
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.04em;
+    background: #EFF4FF;
+    padding: 2px 7px; border-radius: 4px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .scene-title {
+    font-size: 0.95rem; font-weight: 600;
+    color: var(--text-main);
+    border: none; outline: none; background: transparent;
+    font-family: inherit; flex: 1; min-width: 120px;
+    caret-color: var(--accent);
+  }
+  .scene-title::placeholder { color: var(--border-dark); font-weight: 400; }
+  .scene-row.status-shot .scene-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .scene-desc {
+    font-size: 0.82rem; color: var(--text-muted);
+    border: none; outline: none; background: transparent;
+    font-family: inherit; width: 100%;
+    margin-top: 4px; resize: none;
+    line-height: 1.5;
+    min-height: 0; overflow: hidden;
+    caret-color: var(--accent);
+  }
+  .scene-desc::placeholder { color: var(--border-dark); }
+
+  .scene-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+  .status-select {
+    font-family: inherit; font-size: 0.72rem; font-weight: 600;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 6px; padding: 4px 6px;
+    background: var(--white); color: var(--text-muted);
+    cursor: pointer; outline: none;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7A99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    padding-right: 22px;
+    max-width: 100px;
+  }
+  .status-select.s-todo   { border-color: var(--border-dark); }
+  .status-select.s-rolling { border-color: var(--amber); color: var(--amber); background-color: var(--amber-bg); }
+  .status-select.s-shot   { border-color: var(--green); color: var(--green); background-color: var(--green-bg); }
+  .status-select.s-skip   { border-color: var(--red); color: var(--red); background-color: var(--red-bg); }
+
+  .btn-delete-scene {
+    width: 28px; height: 28px;
+    border: none; background: transparent;
+    color: var(--text-muted); cursor: pointer;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: background .12s, color .12s;
+    flex-shrink: 0;
+  }
+  .btn-delete-scene:hover { background: var(--red-bg); color: var(--red); }
+
+  /* ── Add scene footer ───────────────────────────── */
+  .add-scene-row {
+    padding: 10px 16px;
+    border-top: 1px dashed var(--border-dark);
+    background: var(--off-white);
+  }
+  .btn-add-scene {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
+    color: var(--accent); background: none; border: none;
+    cursor: pointer; padding: 6px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-add-scene:hover { opacity: 0.75; }
+
+  /* ── Delete subject ─────────────────────────────── */
+  .btn-delete-subject {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.08);
+    border: none; border-radius: 6px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    transition: background .12s, color .12s;
+  }
+  .btn-delete-subject:hover { background: rgba(220,38,38,0.3); color: white; }
+
+  /* ── Empty state ────────────────────────────────── */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 6px; }
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── Toast ──────────────────────────────────────── */
+  #toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: white;
+    padding: 10px 20px; border-radius: 24px;
+    font-size: 0.82rem; font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    opacity: 0; transition: all .3s;
+    pointer-events: none; white-space: nowrap;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Scene number input ─────────────────────────── */
+  .scene-num-input {
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.04em;
+    background: #EFF4FF;
+    padding: 2px 7px; border-radius: 4px;
+    border: none; outline: none;
+    font-family: inherit;
+    width: 52px;
+    caret-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── Responsive ─────────────────────────────────── */
+  @media (max-width: 480px) {
+    header { padding-left: 16px; padding-right: 16px; }
+    main { padding: 16px 12px 80px; }
+    .scene-row { padding: 10px 12px; }
+    .subject-header { padding: 12px 14px; }
+    .status-select { max-width: 82px; font-size: 0.68rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="header-left">
+      <div class="logo-mark">🎬</div>
+      <div>
+        <div class="header-title">Shot List</div>
+        <div class="header-sub">On-set checklist</div>
+      </div>
+    </div>
+    <div class="live-badge"><span class="live-dot"></span>Live</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0 shot</div>
+  </div>
+</header>
+
+<main>
+  <div class="project-bar">
+    <label>Project</label>
+    <div class="project-divider"></div>
+    <input type="text" id="projectName" placeholder="Untitled Project" maxlength="80">
+    <div class="project-divider"></div>
+    <label>Date</label>
+    <div class="project-divider"></div>
+    <input type="text" id="shootDate" placeholder="e.g. 25 Jun 2026" maxlength="30" style="max-width:130px">
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="addSubject()">＋ Add Subject</button>
+    <button class="btn btn-outline" onclick="collapseAll()">↕ Collapse All</button>
+    <button class="btn btn-outline" onclick="exportTxt()">↓ Export</button>
+  </div>
+
+  <div class="filter-row" id="filterRow">
+    <button class="pill active" data-filter="all" onclick="setFilter('all')">All <span class="pill-count" id="cnt-all">0</span></button>
+    <button class="pill" data-filter="todo" onclick="setFilter('todo')">To Do <span class="pill-count" id="cnt-todo">0</span></button>
+    <button class="pill" data-filter="rolling" onclick="setFilter('rolling')">Rolling <span class="pill-count" id="cnt-rolling">0</span></button>
+    <button class="pill" data-filter="shot" onclick="setFilter('shot')">Shot ✓ <span class="pill-count" id="cnt-shot">0</span></button>
+    <button class="pill" data-filter="skip" onclick="setFilter('skip')">Skip <span class="pill-count" id="cnt-skip">0</span></button>
+  </div>
+
+  <div class="subject-list" id="subjectList">
+    <div class="empty-state" id="emptyState">
+      <div class="emoji">🎥</div>
+      <h3>No subjects yet</h3>
+      <p>Tap "Add Subject" to start building<br>your shot list for today's shoot.</p>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── State ────────────────────────────────────────────
+let state = {
+  project: '',
+  date: '',
+  subjects: []
+  // subject: { id, name, collapsed, scenes[] }
+  // scene:   { id, sceneNum, title, desc, status: 'todo'|'rolling'|'shot'|'skip' }
+};
+let currentFilter = 'all';
+
+// ── Persistence ──────────────────────────────────────
+const STORAGE_KEY = 'shotlist_v2';
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  broadcast();
+  updateUI();
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+  document.getElementById('projectName').value = state.project || '';
+  document.getElementById('shootDate').value = state.date || '';
+  renderAll();
+}
+
+// ── BroadcastChannel for real-time cross-tab sync ────
+let channel;
+try {
+  channel = new BroadcastChannel('shotlist_sync');
+  channel.onmessage = (e) => {
+    if (e.data && e.data.state) {
+      state = e.data.state;
+      document.getElementById('projectName').value = state.project || '';
+      document.getElementById('shootDate').value = state.date || '';
+      renderAll();
+      showToast('Updated by crew ✓');
+    }
+  };
+} catch(e) {}
+
+function broadcast() {
+  try { if (channel) channel.postMessage({ state }); } catch(e) {}
+}
+
+// ── IDs ──────────────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+// ── Subject actions ──────────────────────────────────
+function addSubject() {
+  const s = { id: uid(), name: '', collapsed: false, scenes: [] };
+  state.subjects.push(s);
+  save();
+  setTimeout(() => {
+    const el = document.querySelector(`[data-subject="${s.id}"] .subject-name`);
+    if (el) { el.focus(); }
+  }, 60);
+}
+
+function deleteSubject(id) {
+  if (state.subjects.find(s=>s.id===id)?.scenes.length > 0) {
+    if (!confirm('Delete this subject and all its scenes?')) return;
+  }
+  state.subjects = state.subjects.filter(s => s.id !== id);
+  save();
+}
+
+function toggleSubject(id) {
+  const s = state.subjects.find(s => s.id === id);
+  if (s) s.collapsed = !s.collapsed;
+  save();
+}
+
+function collapseAll() {
+  const anyOpen = state.subjects.some(s => !s.collapsed);
+  state.subjects.forEach(s => s.collapsed = anyOpen);
+  save();
+}
+
+// ── Scene actions ────────────────────────────────────
+function addScene(subjectId) {
+  const subj = state.subjects.find(s => s.id === subjectId);
+  if (!subj) return;
+  const nextNum = subj.scenes.length + 1;
+  const scene = { id: uid(), sceneNum: String(nextNum), title: '', desc: '', status: 'todo' };
+  subj.scenes.push(scene);
+  save();
+  setTimeout(() => {
+    const el = document.querySelector(`[data-scene="${scene.id}"] .scene-title`);
+    if (el) el.focus();
+  }, 60);
+}
+
+function deleteScene(subjectId, sceneId) {
+  const subj = state.subjects.find(s => s.id === subjectId);
+  if (!subj) return;
+  subj.scenes = subj.scenes.filter(sc => sc.id !== sceneId);
+  save();
+}
+
+function setSceneStatus(subjectId, sceneId, status) {
+  const subj = state.subjects.find(s => s.id === subjectId);
+  if (!subj) return;
+  const scene = subj.scenes.find(sc => sc.id === sceneId);
+  if (scene) scene.status = status;
+  save();
+}
+
+function toggleCheck(subjectId, sceneId) {
+  const subj = state.subjects.find(s => s.id === subjectId);
+  if (!subj) return;
+  const scene = subj.scenes.find(sc => sc.id === sceneId);
+  if (!scene) return;
+  if (scene.status === 'shot') scene.status = 'todo';
+  else scene.status = 'shot';
+  save();
+  // Update the select immediately
+  const sel = document.querySelector(`[data-scene="${sceneId}"] .status-select`);
+  if (sel) { sel.value = scene.status; applySelectStyle(sel); }
+}
+
+// ── Filter ───────────────────────────────────────────
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === f));
+  updateUI();
+}
+
+// ── Render ───────────────────────────────────────────
+function renderAll() {
+  const list = document.getElementById('subjectList');
+  // Remove old cards (keep empty state div)
+  list.querySelectorAll('.subject-card').forEach(el => el.remove());
+
+  const empty = document.getElementById('emptyState');
+  empty.style.display = state.subjects.length === 0 ? '' : 'none';
+
+  state.subjects.forEach(subj => {
+    list.appendChild(buildSubjectCard(subj));
+  });
+
+  updateUI();
+}
+
+function buildSubjectCard(subj) {
+  const total = subj.scenes.length;
+  const shot  = subj.scenes.filter(sc => sc.status === 'shot').length;
+  const pct   = total === 0 ? 0 : Math.round((shot / total) * 100);
+
+  const card = document.createElement('div');
+  card.className = 'subject-card' + (subj.collapsed ? ' collapsed' : '');
+  card.dataset.subject = subj.id;
+
+  // SVG ring
+  const r = 12, circ = 2 * Math.PI * r;
+  const dash = circ * (pct / 100);
+
+  card.innerHTML = `
+    <div class="subject-header" onclick="handleHeaderClick(event, '${subj.id}')">
+      <div class="subject-icon">🎭</div>
+      <div class="subject-name-wrap">
+        <input class="subject-name" type="text" placeholder="Subject name…"
+          value="${escHtml(subj.name)}"
+          oninput="updateSubjectName('${subj.id}', this.value)"
+          onclick="event.stopPropagation()">
+        <div class="subject-meta">${total} scene${total!==1?'s':''} · ${shot} shot</div>
+      </div>
+      <div class="subject-progress">
+        <svg class="mini-ring" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="${r}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+          <circle cx="16" cy="16" r="${r}" fill="none" stroke="#4ADE80" stroke-width="3"
+            stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+            stroke-linecap="round"
+            transform="rotate(-90 16 16)"/>
+          <text x="16" y="20" text-anchor="middle" font-size="8" fill="white" font-weight="700">${pct}%</text>
+        </svg>
+      </div>
+      <button class="btn-delete-subject" onclick="event.stopPropagation(); deleteSubject('${subj.id}')" title="Delete subject">✕</button>
+      <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 7l5 5 5-5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="subject-body" id="body-${subj.id}">
+      <div class="scenes-container" id="scenes-${subj.id}"></div>
+      <div class="add-scene-row">
+        <button class="btn-add-scene" onclick="addScene('${subj.id}')">＋ Add scene</button>
+      </div>
+    </div>
+  `;
+
+  // Build scenes
+  const scenesEl = card.querySelector(`#scenes-${subj.id}`);
+  subj.scenes.forEach(scene => {
+    scenesEl.appendChild(buildSceneRow(subj.id, scene));
+  });
+
+  return card;
+}
+
+function buildSceneRow(subjectId, scene) {
+  const row = document.createElement('div');
+  const statusClass = scene.status === 'shot' ? 'status-shot' : '';
+  row.className = `scene-row ${statusClass}`;
+  row.dataset.scene = scene.id;
+
+  const checkClass = scene.status === 'shot' ? 'checked' : (scene.status === 'rolling' ? 'in-progress' : '');
+  const checkContent = scene.status === 'shot'
+    ? `<svg viewBox="0 0 13 13" fill="none" stroke="white" stroke-width="2.2"><path d="M2 6.5l3.5 3.5 5.5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    : (scene.status === 'rolling' ? `<svg viewBox="0 0 13 13" fill="none" stroke="${escHtml('#D97706')}" stroke-width="2.2"><circle cx="6.5" cy="6.5" r="3"/></svg>` : '');
+
+  const selClass = `s-${scene.status}`;
+
+  // Visible/hidden based on filter
+  const hidden = currentFilter !== 'all' && currentFilter !== scene.status;
+
+  row.innerHTML = `
+    <div class="scene-check ${checkClass}" onclick="toggleCheck('${subjectId}', '${scene.id}')">${checkContent}</div>
+    <div class="scene-body">
+      <div class="scene-top">
+        <input class="scene-num-input" type="text" value="${escHtml(scene.sceneNum)}"
+          oninput="updateSceneField('${subjectId}','${scene.id}','sceneNum',this.value)"
+          title="Scene number">
+        <input class="scene-title" type="text" placeholder="Scene title…"
+          value="${escHtml(scene.title)}"
+          oninput="updateSceneField('${subjectId}','${scene.id}','title',this.value)">
+      </div>
+      <textarea class="scene-desc" placeholder="Notes, location, talent…"
+        oninput="updateSceneField('${subjectId}','${scene.id}','desc',this.value); autoGrow(this)"
+        rows="1">${escHtml(scene.desc)}</textarea>
+    </div>
+    <div class="scene-actions">
+      <select class="status-select ${selClass}"
+        onchange="updateStatus('${subjectId}','${scene.id}',this)">
+        <option value="todo" ${scene.status==='todo'?'selected':''}>To Do</option>
+        <option value="rolling" ${scene.status==='rolling'?'selected':''}>Rolling</option>
+        <option value="shot" ${scene.status==='shot'?'selected':''}>Shot ✓</option>
+        <option value="skip" ${scene.status==='skip'?'selected':''}>Skip</option>
+      </select>
+      <button class="btn-delete-scene" onclick="deleteScene('${subjectId}','${scene.id}')" title="Delete scene">✕</button>
+    </div>
+  `;
+
+  if (hidden) row.style.display = 'none';
+
+  // Auto grow textarea
+  const ta = row.querySelector('.scene-desc');
+  setTimeout(() => autoGrow(ta), 0);
+
+  return row;
+}
+
+function updateStatus(subjectId, sceneId, sel) {
+  applySelectStyle(sel);
+  setSceneStatus(subjectId, sceneId, sel.value);
+  // Update check mark
+  const row = sel.closest('.scene-row');
+  if (row) {
+    const check = row.querySelector('.scene-check');
+    check.className = 'scene-check' + (sel.value === 'shot' ? ' checked' : sel.value === 'rolling' ? ' in-progress' : '');
+    check.innerHTML = sel.value === 'shot'
+      ? `<svg viewBox="0 0 13 13" fill="none" stroke="white" stroke-width="2.2"><path d="M2 6.5l3.5 3.5 5.5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      : (sel.value === 'rolling' ? `<svg viewBox="0 0 13 13" fill="none" stroke="#D97706" stroke-width="2.2"><circle cx="6.5" cy="6.5" r="3"/></svg>` : '');
+    row.classList.toggle('status-shot', sel.value === 'shot');
+  }
+}
+
+function applySelectStyle(sel) {
+  sel.className = 'status-select s-' + sel.value;
+}
+
+function handleHeaderClick(e, subjectId) {
+  // Don't collapse if clicking input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+  toggleSubject(subjectId);
+}
+
+// ── Field updaters (debounced save) ──────────────────
+let saveTimer;
+function debouncedSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 600);
+}
+
+function updateSubjectName(id, val) {
+  const s = state.subjects.find(s => s.id === id);
+  if (s) s.name = val;
+  debouncedSave();
+}
+
+function updateSceneField(subjectId, sceneId, field, val) {
+  const subj = state.subjects.find(s => s.id === subjectId);
+  if (!subj) return;
+  const scene = subj.scenes.find(sc => sc.id === sceneId);
+  if (scene) scene[field] = val;
+  debouncedSave();
+}
+
+// ── Progress & counts ────────────────────────────────
+function updateUI() {
+  // Overall progress
+  let totalAll = 0, shotAll = 0;
+  let cntTodo = 0, cntRolling = 0, cntShot = 0, cntSkip = 0;
+
+  state.subjects.forEach(subj => {
+    subj.scenes.forEach(sc => {
+      totalAll++;
+      if (sc.status === 'shot') { shotAll++; cntShot++; }
+      else if (sc.status === 'rolling') cntRolling++;
+      else if (sc.status === 'skip') cntSkip++;
+      else cntTodo++;
+    });
+  });
+
+  const pct = totalAll === 0 ? 0 : Math.round((shotAll / totalAll) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${shotAll} / ${totalAll} shot`;
+
+  document.getElementById('cnt-all').textContent = totalAll;
+  document.getElementById('cnt-todo').textContent = cntTodo;
+  document.getElementById('cnt-rolling').textContent = cntRolling;
+  document.getElementById('cnt-shot').textContent = cntShot;
+  document.getElementById('cnt-skip').textContent = cntSkip;
+
+  // Apply filter visibility to scene rows
+  document.querySelectorAll('.scene-row').forEach(row => {
+    const sceneId = row.dataset.scene;
+    let sc = null;
+    state.subjects.forEach(s => { s.scenes.forEach(scene => { if(scene.id === sceneId) sc = scene; }); });
+    if (!sc) return;
+    const show = currentFilter === 'all' || sc.status === currentFilter;
+    row.style.display = show ? '' : 'none';
+  });
+}
+
+// ── Export ───────────────────────────────────────────
+function exportTxt() {
+  let out = `SHOT LIST: ${state.project || 'Untitled'}\n`;
+  out += `Date: ${state.date || '—'}\n`;
+  out += `Exported: ${new Date().toLocaleString()}\n`;
+  out += '═'.repeat(50) + '\n\n';
+
+  state.subjects.forEach(subj => {
+    out += `▶ ${subj.name || 'Untitled Subject'}\n`;
+    out += '─'.repeat(40) + '\n';
+    subj.scenes.forEach(sc => {
+      const icon = sc.status === 'shot' ? '✓' : sc.status === 'rolling' ? '⏺' : sc.status === 'skip' ? '✗' : '○';
+      out += `  ${icon} [${sc.sceneNum}] ${sc.title}`;
+      if (sc.desc) out += `\n      ${sc.desc}`;
+      out += `  [${sc.status.toUpperCase()}]\n`;
+    });
+    out += '\n';
+  });
+
+  const blob = new Blob([out], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `shotlist-${(state.project || 'export').replace(/\s+/g,'-')}.txt`;
+  a.click();
+  showToast('Exported ✓');
+}
+
+// ── Helpers ──────────────────────────────────────────
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Project field listeners ──────────────────────────
+document.getElementById('projectName').addEventListener('input', function() {
+  state.project = this.value;
+  debouncedSave();
+});
+document.getElementById('shootDate').addEventListener('input', function() {
+  state.date = this.value;
+  debouncedSave();
+});
+
+// ── Boot ─────────────────────────────────────────────
+load();
+</script>
+</body>
+</html>
